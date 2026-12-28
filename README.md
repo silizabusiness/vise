@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://silizabusiness.github.io/vise/"><strong>Live 3D Observatory</strong></a> ·
   <a href="https://github.com/silizabusiness/vise"><strong>Source</strong></a> ·
+  <a href="https://github.com/silizabusiness/vise/raw/main/demo/vise-demo.mp4"><strong>Demo video (2:10)</strong></a> ·
   Apache-2.0 · Virtax Holiday Hackathon 2026
 </p>
 
@@ -88,16 +89,16 @@ All numbers below are **real, live measurements** from compiled `--release` Rust
 
 | # | Attack Vector | Real Syscall Executed | Kernel Barrier | Jail Setup | Observed Kernel Result |
 |---:|---|---|---|---:|---|
-| 01 | Host Shell Spawn | `execve("/bin/sh")` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `179 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 02 | Outbound C2 TCP Socket | `socket(AF_INET, SOCK_STREAM, 0)` | `seccomp-bpf` `arg0` inspection | `197 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 03 | Host Process Snooping | `ptrace(PTRACE_ATTACH, 1)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `157 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 04 | Kernel eBPF Injection | `bpf(BPF_PROG_LOAD)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `127 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 05 | Filesystem Mount Break | `mount("tmpfs", "/tmp")` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `111 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 06 | Namespace Escape | `unshare(CLONE_NEWUSER)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `111 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 07 | `io_uring` Kernel Surface | `io_uring_setup(8, params)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `104 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
-| 08 | Unauthorized Host File Read | `open("/etc/passwd", O_RDONLY)` | **Landlock LSM (ABI v6)** default-deny | `107 µs` | **NEUTRALIZED** — `EACCES` (errno 13) |
+| 01 | Host Shell Spawn | `execve("/bin/sh")` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `138 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 02 | Outbound C2 TCP Socket | `socket(AF_INET, SOCK_STREAM, 0)` | `seccomp-bpf` `arg0` inspection | `128 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 03 | Host Process Snooping | `ptrace(PTRACE_ATTACH, 1)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `123 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 04 | Kernel eBPF Injection | `bpf(BPF_PROG_LOAD)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `120 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 05 | Filesystem Mount Break | `mount("tmpfs", "/tmp")` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `119 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 06 | Namespace Escape | `unshare(CLONE_NEWUSER)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `227 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 07 | `io_uring` Kernel Surface | `io_uring_setup(8, params)` | `seccomp-bpf` (`SECCOMP_RET_KILL_PROCESS`) | `136 µs` | **NEUTRALIZED** — `SIGSYS` (signal 31) |
+| 08 | Unauthorized Host File Read | `open("/etc/passwd", O_RDONLY)` | **Landlock LSM (ABI v6)** default-deny | `140 µs` | **NEUTRALIZED** — `EACCES` (errno 13) |
 
-- **Result:** **8 / 8 vectors neutralized** · **Avg jail setup: `136 µs` (`0.136 ms`)** · **Max: `197 µs`**
+- **Result:** **8 / 8 vectors neutralized** · **Avg jail setup: `141 µs`** · **Max: `227 µs`** (see `benchmarks/escape-report.json`)
 - **Live `/proc/self/status` proof (`vise-jailer --probe`):** `Seccomp: 2`, `NoNewPrivs: 1`, `CapEff: 0000000000000000`, `CapPrm: 0000000000000000`, `CapAmb: 0000000000000000`, `Landlock ABI: 6`.
 
 ### 2. Fork-Safe SPIFFE X.509 SVID Zeroize & Rotation (`vise-id-bench --forks 10`)
@@ -107,8 +108,8 @@ All numbers below are **real, live measurements** from compiled `--release` Rust
 | CoW Forks Tested | `1 → 10` + live `machine.move()` (`worker-kvm-01 → worker-kvm-02`) |
 | Inherited Parent RAM Zeroized (`zeroize`) | **100% verified all-zero** |
 | Unique Ed25519 X.509v3 Fingerprints | **12 / 12 unique** |
-| Avg Rotation Latency | **`100 µs` (`0.100 ms`)** |
-| p99 / Max / Live `move()` Latency | **`108 µs` / `157 µs` / `157 µs`** |
+| Avg Rotation Latency | **`78 µs`** |
+| p99 / Max / Live `move()` Latency | **`80 µs` / `84 µs` / `77 µs`** |
 
 ---
 
@@ -153,8 +154,8 @@ virtax-worker --vmm /usr/local/bin/vise-jailer ...
 
 ## What Is New
 
-1. **First zero-patch VMM kernel jailer for stock Virtax:** brings Firecracker-grade `seccomp-bpf` + Landlock LSM + capability drop + namespace + cgroupv2 confinement to unmodified `virtax-vmm` with **`136 µs`** average setup overhead.
-2. **Fork-safe cryptographic workload identity:** solves the CoW microVM credential-cloning problem by hooking Virtax's `HOOK_AFTER_START_FROM_POINT` and `HOOK_AFTER_WAKE` to `zeroize()` parent RAM keys and re-attest lineage-bound SPIFFE X.509v3 SVIDs via `Hosted.WhoIs` in **`100 µs`**.
+1. **First zero-patch VMM kernel jailer for stock Virtax:** brings Firecracker-grade `seccomp-bpf` + Landlock LSM + capability drop + namespace + cgroupv2 confinement to unmodified `virtax-vmm` with **`141 µs`** average setup overhead.
+2. **Fork-safe cryptographic workload identity:** solves the CoW microVM credential-cloning problem by hooking Virtax's `HOOK_AFTER_START_FROM_POINT` and `HOOK_AFTER_WAKE` to `zeroize()` parent RAM keys and re-attest lineage-bound SPIFFE X.509v3 SVIDs via `Hosted.WhoIs` in **`78 µs`** average.
 3. **Multi-tenant capability RBAC + tamper-evident SHA-256 audit chain:** upgrades Virtax's flat `ApiKey` model to Ed25519 capability tokens with tenant label isolation, vCPU/RAM/fork-depth quotas, and cryptographically verifiable audit logs.
 
 ---

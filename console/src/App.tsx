@@ -67,23 +67,26 @@ export const App: React.FC = () => {
 
   // Build 3D VM nodes from current SVIDs
   const vmNodes: JailedVmNode[] = useMemo(() => {
-    // Per-worker slots spread across each base plate so sibling forks never overlap.
-    const slots = [
-      { dx: -8, y: -34, z: -8 },
-      { dx: -66, y: -6, z: 78 },
-      { dx: 62, y: -4, z: 74 },
-      { dx: -62, y: 6, z: -92 },
-      { dx: 64, y: 8, z: -88 },
-      { dx: 0, y: 30, z: 6 },
-      { dx: -30, y: -40, z: 40 },
+    // Screen-separated fleet layout. Slot is chosen by machine id so snapshot order cannot stack nodes.
+    const byId: Record<string, { x: number; y: number; z: number }> = {
+      "vm-golden-01": { x: -21, y: -36, z: -46 },
+      "vm-fork-01": { x: -119, y: -8, z: 247 },
+      "vm-fork-02": { x: -187, y: 6, z: -59 },
+      "vm-fork-03": { x: -128, y: 6, z: -173 },
+      "vm-fork-04": { x: 248, y: -8, z: 164 },
+      "vm-fork-05": { x: -58, y: 6, z: -196 },
+      "vm-fork-06": { x: 128, y: 6, z: -137 },
+    };
+    const fallback = [
+      { x: -160, y: -20, z: 80 },
+      { x: 160, y: -20, z: 80 },
+      { x: 0, y: 20, z: -140 },
+      { x: 180, y: 16, z: -80 },
+      { x: -180, y: 16, z: -40 },
     ];
-    const perWorker: Record<string, number> = {};
     return svids.slice(0, 12).map((s, idx) => {
       const w = s.worker_node === "worker-kvm-02" ? "worker-kvm-02" : "worker-kvm-01";
-      const slot = perWorker[w] ?? 0;
-      perWorker[w] = slot + 1;
-      const sl = slots[slot % slots.length];
-      const c = { x: (w === "worker-kvm-02" ? 118 : -118) + sl.dx, y: sl.y, z: sl.z };
+      const c = byId[s.machine_id] || fallback[idx % fallback.length];
       return {
         id: s.machine_id,
         worker: w,
@@ -461,7 +464,7 @@ export const App: React.FC = () => {
 
                     <div className="p-3 rounded-lg bg-[#07090d] border border-white/10">
                       <div className="text-[10px] font-mono uppercase text-slate-400 mb-1">Active SPIFFE SVID URI</div>
-                      <div className="text-[11px] font-mono text-cyan-300 break-all">{selectedVm.spiffeId}</div>
+                      <div className="text-[11px] font-mono text-cyan-300 leading-relaxed">{selectedVm.spiffeId.split("/").map((part, i, arr) => (<span key={i}>{i > 0 ? "/" : ""}{part}{i < arr.length - 1 ? <wbr /> : null}</span>))}</div>
                     </div>
                   </div>
 
@@ -625,7 +628,7 @@ export const App: React.FC = () => {
                 <div className="space-y-3 font-mono text-xs">
                   <div>
                     <div className="text-[10px] text-slate-400 uppercase">SPIFFE URI SAN</div>
-                    <div className="text-cyan-300 break-all mt-0.5">{selectedSvid.spiffe_id}</div>
+                    <div className="text-cyan-300 break-words mt-0.5">{selectedSvid.spiffe_id}</div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="p-2.5 rounded-lg bg-[#07090d] border border-white/5">
@@ -639,7 +642,7 @@ export const App: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-400 uppercase">SHA-256 Fingerprint</div>
-                    <div className="text-[11px] text-slate-300 break-all mt-0.5">{selectedSvid.sha256_fingerprint}</div>
+                    <div className="text-[11px] text-slate-300 break-words mt-0.5">{selectedSvid.sha256_fingerprint}</div>
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-400 uppercase mb-1">Signed Ed25519 PEM</div>

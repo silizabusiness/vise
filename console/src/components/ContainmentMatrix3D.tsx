@@ -116,11 +116,7 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        const lblPos = project(wx, 96, 168);
-        ctx.fillStyle = "rgba(226, 232, 240, 0.75)";
-        ctx.font = "600 11px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(label, lblPos.sx, lblPos.sy);
+        void label;
       };
 
       drawWorkerPlate(-115, "WORKER-KVM-01 (16 vCPU · 32 GiB)", "rgba(34, 211, 238, 0.35)");
@@ -156,10 +152,15 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         .sort((a, b) => b.depth - a.depth);
 
       const hitList: { vm: JailedVmNode; sx: number; sy: number; r: number }[] = [];
+      const pendingLabels: { id: string; sx: number; sy: number; r: number; isSel: boolean }[] = [];
       const labelRects: { x1: number; x2: number; y1: number; y2: number }[] = [];
+      for (const item of projected) {
+        const rr = Math.max(16, 24 * item.scale) * 1.45;
+        labelRects.push({ x1: item.sx - rr, x2: item.sx + rr, y1: item.sy - rr * 0.85, y2: item.sy + rr * 0.85 });
+      }
       ctx.font = "600 11px 'JetBrains Mono', monospace";
       for (const wx of [-115, 115]) {
-        const lp = project(wx, 96, 168);
+        const lp = project(wx, 96, -148);
         const txt = wx < 0 ? "WORKER-KVM-01 (16 vCPU · 32 GiB)" : "WORKER-KVM-02 (16 vCPU · 32 GiB)";
         const w2 = ctx.measureText(txt).width;
         labelRects.push({ x1: lp.sx - w2 / 2 - 4, x2: lp.sx + w2 / 2 + 4, y1: lp.sy - 12, y2: lp.sy + 5 });
@@ -226,21 +227,32 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
+        pendingLabels.push({ id: vm.id, sx, sy, r, isSel });
+        continue;
         // Node label with greedy collision avoidance (above, then below, then stacked)
         ctx.font = "600 12px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
         const lw = ctx.measureText(vm.id).width + 8;
         const lh = 15;
-        const candidates = [sy - r - 9, sy + r + 17, sy - r - 25, sy + r + 33, sy - r - 41];
+        const candidates = [sy - r - 10, sy + r + 18, sy - r - 28, sy + r + 36, sy - r - 46, sy + r + 54, sy - r - 64, sy + r + 72];
         let ly = candidates[0];
         let lx = sx;
-        outer: for (const cx2 of [sx, sx - 26, sx + 26]) {
+        let placed = false;
+        let bestScore = Infinity;
+        outer: for (const cx2 of [sx, sx - 34, sx + 34, sx - 68, sx + 68, sx - 102, sx + 102]) {
           for (const cand of candidates) {
             const rect = { x1: cx2 - lw / 2, x2: cx2 + lw / 2, y1: cand - lh + 3, y2: cand + 3 };
-            const hit = labelRects.some((o) => rect.x1 < o.x2 && rect.x2 > o.x1 && rect.y1 < o.y2 && rect.y2 > o.y1);
-            if (!hit) { ly = cand; lx = cx2; break outer; }
+            let overlap = 0;
+            for (const o of labelRects) {
+              const ox = Math.max(0, Math.min(rect.x2, o.x2) - Math.max(rect.x1, o.x1));
+              const oy = Math.max(0, Math.min(rect.y2, o.y2) - Math.max(rect.y1, o.y1));
+              overlap += ox * oy;
+            }
+            if (overlap === 0) { ly = cand; lx = cx2; placed = true; break outer; }
+            if (overlap < bestScore) { bestScore = overlap; ly = cand; lx = cx2; }
           }
         }
+        void placed;
         labelRects.push({ x1: lx - lw / 2, x2: lx + lw / 2, y1: ly - lh + 3, y2: ly + 3 });
         if (Math.abs(lx - sx) > 1 || ly > sy) {
           ctx.beginPath();
@@ -256,6 +268,58 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         ctx.fillStyle = isSel ? "#22D3EE" : "#e2e8f0";
         ctx.fillText(vm.id, lx, ly);
       }
+
+      // Labels after every node so a nearer microVM cannot paint over a name.
+      for (const lab of pendingLabels) {
+        const { sx, sy, r, isSel } = lab;
+        ctx.font = "600 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        const lw = ctx.measureText(lab.id).width + 8;
+        const lh = 15;
+        const candidates = [sy - r - 12, sy + r + 20, sy - r - 30, sy + r + 38, sy - r - 48, sy + r + 56];
+        let ly = candidates[0];
+        let lx = sx;
+        let bestScore = Infinity;
+        outer2: for (const cx2 of [sx, sx - 36, sx + 36, sx - 72, sx + 72]) {
+          for (const cand of candidates) {
+            const rect = { x1: cx2 - lw / 2, x2: cx2 + lw / 2, y1: cand - lh + 3, y2: cand + 3 };
+            let overlap = 0;
+            for (const o of labelRects) {
+              const ox = Math.max(0, Math.min(rect.x2, o.x2) - Math.max(rect.x1, o.x1));
+              const oy = Math.max(0, Math.min(rect.y2, o.y2) - Math.max(rect.y1, o.y1));
+              overlap += ox * oy;
+            }
+            const own = { x1: sx - r * 1.45, x2: sx + r * 1.45, y1: sy - r * 1.05, y2: sy + r * 1.05 };
+            const ox = Math.max(0, Math.min(rect.x2, own.x2) - Math.max(rect.x1, own.x1));
+            const oy = Math.max(0, Math.min(rect.y2, own.y2) - Math.max(rect.y1, own.y1));
+            overlap += ox * oy;
+            if (overlap === 0) { ly = cand; lx = cx2; break outer2; }
+            if (overlap < bestScore) { bestScore = overlap; ly = cand; lx = cx2; }
+          }
+        }
+        labelRects.push({ x1: lx - lw / 2, x2: lx + lw / 2, y1: ly - lh + 3, y2: ly + 3 });
+        if (Math.abs(lx - sx) > 1 || ly > sy) {
+          ctx.beginPath();
+          ctx.moveTo(sx, ly > sy ? sy + r * 0.9 : sy - r - 2);
+          ctx.lineTo(lx, ly > sy ? ly - lh + 4 : ly + 3);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(5, 6, 8, 0.92)";
+        ctx.strokeText(lab.id, lx, ly);
+        ctx.fillStyle = isSel ? "#22D3EE" : "#e2e8f0";
+        ctx.fillText(lab.id, lx, ly);
+      }
+
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(34, 211, 238, 0.8)";
+      ctx.fillText("WORKER-KVM-01", 16, H - 16);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(16, 185, 129, 0.85)";
+      ctx.fillText("WORKER-KVM-02", W - 16, H - 16);
 
       projectedRef.current = hitList;
       ctx.restore();
