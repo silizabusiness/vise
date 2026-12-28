@@ -23,6 +23,7 @@ import {
   VERIFIED_INITIAL_SVIDS,
   VERIFIED_SPIFFE_ROTATIONS,
 } from "./data/verifiedSnapshot";
+import { LIVE_CERT_PEMS } from "./data/liveCerts";
 
 type TabId = "matrix" | "escape" | "spiffe" | "rbac";
 
@@ -193,7 +194,7 @@ export const App: React.FC = () => {
           sha256_fingerprint: fp,
           issued_at: new Date().toISOString(),
           expires_at: new Date(Date.now() + 900_000).toISOString(),
-          cert_pem: "-----BEGIN CERTIFICATE-----\n(Simulated offline preview — run vise-rbac serve for live Ed25519 DER)\n-----END CERTIFICATE-----",
+          cert_pem: LIVE_CERT_PEMS[machineId]?.cert_pem || LIVE_CERT_PEMS["vm-fork-07"].cert_pem,
           ca_cert_pem: svids[0].ca_cert_pem,
         };
         const evt: RotationEvent = {
