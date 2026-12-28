@@ -106,16 +106,16 @@ export const App: React.FC = () => {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/v1/health");
+        const res = await fetch("./api/v1/health");
         if (!res.ok) return;
         // Static hosts (GitHub Pages) ship api/v1/health as a snapshot marker so no 404 is logged.
         const health = await res.json().catch(() => null);
         if (!health || health.status !== "ok") return;
         setLiveApi(true);
         const [spRes, audRes, verRes] = await Promise.all([
-          fetch("/api/v1/spiffe/state"),
-          fetch("/api/v1/audit/ledger"),
-          fetch("/api/v1/audit/verify"),
+          fetch("./api/v1/spiffe/state"),
+          fetch("./api/v1/audit/ledger"),
+          fetch("./api/v1/audit/verify"),
         ]);
         if (spRes.ok) {
           const sp = await spRes.json();
@@ -139,10 +139,10 @@ export const App: React.FC = () => {
     setBusy(true);
     try {
       if (liveApi) {
-        const res = await fetch("/api/v1/escape-suite", { method: "POST" });
+        const res = await fetch("./api/v1/escape-suite", { method: "POST" });
         if (res.ok) {
           setEscapeReport(await res.json());
-          const aud = await fetch("/api/v1/audit/ledger");
+          const aud = await fetch("./api/v1/audit/ledger");
           if (aud.ok) setAuditEntries(await aud.json());
         }
       } else {
@@ -157,7 +157,7 @@ export const App: React.FC = () => {
     setBusy(true);
     try {
       if (liveApi) {
-        const res = await fetch("/api/v1/spiffe/fork", {
+        const res = await fetch("./api/v1/spiffe/fork", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ count: simulateMove ? 1 : 3, simulate_move: simulateMove }),
@@ -167,7 +167,7 @@ export const App: React.FC = () => {
           setSvids(sp.svids);
           setRotations(sp.rotations);
           if (sp.svids.length) setSelectedSvidId(sp.svids[sp.svids.length - 1].machine_id);
-          const aud = await fetch("/api/v1/audit/ledger");
+          const aud = await fetch("./api/v1/audit/ledger");
           if (aud.ok) setAuditEntries(await aud.json());
         }
       } else {
@@ -212,7 +212,7 @@ export const App: React.FC = () => {
     setBusy(true);
     try {
       if (liveApi) {
-        const res = await fetch("/api/v1/rbac/evaluate", {
+        const res = await fetch("./api/v1/rbac/evaluate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -279,7 +279,7 @@ export const App: React.FC = () => {
 
   const verifyChain = async () => {
     if (liveApi) {
-      const res = await fetch("/api/v1/audit/verify");
+      const res = await fetch("./api/v1/audit/verify");
       if (res.ok) {
         const v = await res.json();
         setChainValid({ valid: v.valid, detail: v.detail });
