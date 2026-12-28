@@ -74,7 +74,7 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         const z1 = x * sinY + z * cosY;
         const y2 = y * cosX - z1 * sinX;
         const z2 = y * sinX + z1 * cosX;
-        const scale = fov / (fov + z2 + 340);
+        const scale = (fov / (fov + z2 + 340)) * 1.9;
         return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale, depth: z2 };
       };
 
@@ -116,7 +116,7 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        const lblPos = project(wx, 94, 126);
+        const lblPos = project(wx, 96, 168);
         ctx.fillStyle = "rgba(226, 232, 240, 0.75)";
         ctx.font = "600 11px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
@@ -156,6 +156,14 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         .sort((a, b) => b.depth - a.depth);
 
       const hitList: { vm: JailedVmNode; sx: number; sy: number; r: number }[] = [];
+      const labelRects: { x1: number; x2: number; y1: number; y2: number }[] = [];
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      for (const wx of [-115, 115]) {
+        const lp = project(wx, 96, 168);
+        const txt = wx < 0 ? "WORKER-KVM-01 (16 vCPU · 32 GiB)" : "WORKER-KVM-02 (16 vCPU · 32 GiB)";
+        const w2 = ctx.measureText(txt).width;
+        labelRects.push({ x1: lp.sx - w2 / 2 - 4, x2: lp.sx + w2 / 2 + 4, y1: lp.sy - 12, y2: lp.sy + 5 });
+      }
 
       for (const item of projected) {
         const { vm, sx, sy, scale } = item;
@@ -218,11 +226,35 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // Node label
-        ctx.fillStyle = isSel ? "#22D3EE" : "#e2e8f0";
-        ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+        // Node label with greedy collision avoidance (above, then below, then stacked)
+        ctx.font = "600 12px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
-        ctx.fillText(vm.id, sx, sy - r - 8);
+        const lw = ctx.measureText(vm.id).width + 8;
+        const lh = 15;
+        const candidates = [sy - r - 9, sy + r + 17, sy - r - 25, sy + r + 33, sy - r - 41];
+        let ly = candidates[0];
+        let lx = sx;
+        outer: for (const cx2 of [sx, sx - 26, sx + 26]) {
+          for (const cand of candidates) {
+            const rect = { x1: cx2 - lw / 2, x2: cx2 + lw / 2, y1: cand - lh + 3, y2: cand + 3 };
+            const hit = labelRects.some((o) => rect.x1 < o.x2 && rect.x2 > o.x1 && rect.y1 < o.y2 && rect.y2 > o.y1);
+            if (!hit) { ly = cand; lx = cx2; break outer; }
+          }
+        }
+        labelRects.push({ x1: lx - lw / 2, x2: lx + lw / 2, y1: ly - lh + 3, y2: ly + 3 });
+        if (Math.abs(lx - sx) > 1 || ly > sy) {
+          ctx.beginPath();
+          ctx.moveTo(sx, ly > sy ? sy + r * 0.9 : sy - r - 2);
+          ctx.lineTo(lx, ly > sy ? ly - lh + 4 : ly + 3);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(5, 6, 8, 0.92)";
+        ctx.strokeText(vm.id, lx, ly);
+        ctx.fillStyle = isSel ? "#22D3EE" : "#e2e8f0";
+        ctx.fillText(vm.id, lx, ly);
       }
 
       projectedRef.current = hitList;

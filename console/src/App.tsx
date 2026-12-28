@@ -67,18 +67,23 @@ export const App: React.FC = () => {
 
   // Build 3D VM nodes from current SVIDs
   const vmNodes: JailedVmNode[] = useMemo(() => {
-    const coords = [
-      { x: -120, y: -15, z: -25 },
-      { x: -165, y: 12, z: 55 },
-      { x: -75, y: 14, z: 55 },
-      { x: -115, y: 16, z: -85 },
-      { x: 95, y: -8, z: -30 },
-      { x: 145, y: 14, z: 50 },
-      { x: 85, y: 16, z: 65 },
+    // Per-worker slots spread across each base plate so sibling forks never overlap.
+    const slots = [
+      { dx: -8, y: -34, z: -8 },
+      { dx: -66, y: -6, z: 78 },
+      { dx: 62, y: -4, z: 74 },
+      { dx: -62, y: 6, z: -92 },
+      { dx: 64, y: 8, z: -88 },
+      { dx: 0, y: 30, z: 6 },
+      { dx: -30, y: -40, z: 40 },
     ];
-    return svids.slice(0, 7).map((s, idx) => {
-      const c = coords[idx % coords.length];
+    const perWorker: Record<string, number> = {};
+    return svids.slice(0, 12).map((s, idx) => {
       const w = s.worker_node === "worker-kvm-02" ? "worker-kvm-02" : "worker-kvm-01";
+      const slot = perWorker[w] ?? 0;
+      perWorker[w] = slot + 1;
+      const sl = slots[slot % slots.length];
+      const c = { x: (w === "worker-kvm-02" ? 118 : -118) + sl.dx, y: sl.y, z: sl.z };
       return {
         id: s.machine_id,
         worker: w,
@@ -91,7 +96,7 @@ export const App: React.FC = () => {
         vcpu: idx === 0 ? 4 : 2,
         ramMib: idx === 0 ? 4096 : 2048,
         spiffeId: s.spiffe_id,
-        x: w === "worker-kvm-02" ? Math.abs(c.x) : -Math.abs(c.x),
+        x: c.x,
         y: c.y,
         z: c.z,
       };
