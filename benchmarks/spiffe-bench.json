@@ -1,0 +1,133 @@
+{
+  "cluster": "virtax-boxd-eu",
+  "forks_tested": 10,
+  "all_zeroized": true,
+  "all_unique_fingerprints": true,
+  "avg_rotation_us": 78,
+  "p99_rotation_us": 80,
+  "max_rotation_us": 84,
+  "move_rotation_us": 77,
+  "events": [
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-01/lineage/vm-golden-01",
+      "new_fingerprint": "a14545ca093bfb3a847017ee56db2975799943e79492f5e44ca8c96307e46dbc",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 84,
+      "timestamp": "2026-12-28T21:47:40.202039294Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-02/lineage/vm-golden-01",
+      "new_fingerprint": "7bde03c78422d75d5a69cc22cdd6c8129a619c4f8f57cf710e6a0dbf1fd31267",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202121677Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-03/lineage/vm-golden-01",
+      "new_fingerprint": "356160453f37fb7fe6165fd940841b0bdfa73656f820510502f26d8128459758",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202202713Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-04/lineage/vm-golden-01",
+      "new_fingerprint": "4469c0c56bed8625a8c7ba3b48d0c4b01f05f21240b8766a692e73985d6cd318",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202282418Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-05/lineage/vm-golden-01",
+      "new_fingerprint": "1f5819ecab1e208f71631f6db20b2fc0e0fe6e527e4bf6b5a975ebc4ddc59bd4",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 77,
+      "timestamp": "2026-12-28T21:47:40.202361217Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-06/lineage/vm-golden-01",
+      "new_fingerprint": "9d3b82867e986801fea92fce965ff7efc21d17f5f60fdc114819d7c87704a3b3",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 79,
+      "timestamp": "2026-12-28T21:47:40.202442239Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-07/lineage/vm-golden-01",
+      "new_fingerprint": "bd950cdb6d00dd787e4c577f1deabcace985000e4f6c85bce46a5bc2a29cdc96",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202524305Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-08/lineage/vm-golden-01",
+      "new_fingerprint": "671e1da73ae479e026482ea01ab18c201e4bf3e47b828e113010d613c1a85c50",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 80,
+      "timestamp": "2026-12-28T21:47:40.202606880Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-09/lineage/vm-golden-01",
+      "new_fingerprint": "edd39f093c147780fab26c839f3c44524c5ecf859d17087c751e13b67e8ba61e",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202686773Z"
+    },
+    {
+      "hook": "HOOK_AFTER_START_FROM_POINT",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+      "previous_fingerprint": "d338ec2029b08e594023e925b3fd9dc5e77afb12bfd37c28ed016cf84f7596fa",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-10/lineage/vm-golden-01",
+      "new_fingerprint": "dd0ed031e68504c8bcb35a9a923d9e4aa49222f7fea5c1a93c2719ba6b413d69",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 78,
+      "timestamp": "2026-12-28T21:47:40.202766910Z"
+    },
+    {
+      "hook": "HOOK_AFTER_WAKE",
+      "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-10/lineage/vm-golden-01",
+      "previous_fingerprint": "dd0ed031e68504c8bcb35a9a923d9e4aa49222f7fea5c1a93c2719ba6b413d69",
+      "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-02/machine/vm-fork-10/lineage/vm-golden-01",
+      "new_fingerprint": "00a017c49d6c0671e208c97e913814445f54f74ec21cd28f92803db8d9e3d50c",
+      "parent_key_bytes_zeroized": 83,
+      "zeroized_verified_all_zero": true,
+      "rotation_latency_us": 77,
+      "timestamp": "2026-12-28T21:47:40.202845746Z"
+    }
+  ]
+}

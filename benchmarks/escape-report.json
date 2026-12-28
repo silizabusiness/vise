@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-12-28T21:47:40.194940812+00:00",
+  "kernel_release": "6.12.115+",
+  "arch": "x86_64",
+  "landlock_abi": 6,
+  "total_vectors": 8,
+  "neutralized_count": 8,
+  "avg_jail_setup_us": 141,
+  "max_jail_setup_us": 227,
+  "all_neutralized": true,
+  "vectors": [
+    {
+      "id": 1,
+      "name": "Host Shell Spawn",
+      "syscall": "execve(\"/bin/sh\")",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 138,
+      "total_us": 5682
+    },
+    {
+      "id": 2,
+      "name": "Outbound C2 TCP Socket",
+      "syscall": "socket(AF_INET, SOCK_STREAM, 0)",
+      "mechanism": "seccomp-bpf arg0 inspection (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 128,
+      "total_us": 5515
+    },
+    {
+      "id": 3,
+      "name": "Host Process Snooping",
+      "syscall": "ptrace(PTRACE_ATTACH, 1)",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 123,
+      "total_us": 5428
+    },
+    {
+      "id": 4,
+      "name": "Kernel eBPF Injection",
+      "syscall": "bpf(BPF_PROG_LOAD)",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 120,
+      "total_us": 4208
+    },
+    {
+      "id": 5,
+      "name": "Filesystem Mount Break",
+      "syscall": "mount(\"tmpfs\", \"/tmp\")",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 119,
+      "total_us": 4329
+    },
+    {
+      "id": 6,
+      "name": "Namespace Escape",
+      "syscall": "unshare(CLONE_NEWUSER)",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 227,
+      "total_us": 5835
+    },
+    {
+      "id": 7,
+      "name": "io_uring Kernel Surface",
+      "syscall": "io_uring_setup(8, params)",
+      "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+      "expected": "SIGSYS (signal 31)",
+      "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+      "neutralized": true,
+      "jail_setup_us": 136,
+      "total_us": 4259
+    },
+    {
+      "id": 8,
+      "name": "Unauthorized Host File Read",
+      "syscall": "open(\"/etc/passwd\", O_RDONLY)",
+      "mechanism": "Landlock LSM default-deny ruleset",
+      "expected": "EACCES (errno 13)",
+      "observed": "EACCES (errno 13) — denied by Landlock LSM",
+      "neutralized": true,
+      "jail_setup_us": 140,
+      "total_us": 381
+    }
+  ]
+}

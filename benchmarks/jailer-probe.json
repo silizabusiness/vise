@@ -1,0 +1,105 @@
+{
+  "vmm_id": "vise-orders",
+  "jail_setup_us": 242,
+  "cgroup": {
+    "path": null,
+    "enforced": false,
+    "pids_max": 128,
+    "memory_max_mb": 4096,
+    "cpu_psi_some_avg10": 23.86,
+    "memory_psi_some_avg10": 0.0,
+    "note": "unprivileged fallback (requires root or cgroupv2 delegation): Permission denied (os error 13)"
+  },
+  "namespaces": {
+    "isolated_mount": false,
+    "isolated_ipc": false,
+    "isolated_uts": false,
+    "hostname": null,
+    "note": "skipped_unprivileged (requires CAP_SYS_ADMIN on KVM worker; Landlock+seccomp enforced)"
+  },
+  "landlock": {
+    "abi_version": 6,
+    "enforced": true,
+    "allowed_paths": [
+      "/dev/net/tun (DeviceIoctl)",
+      "/dev/null (ReadWrite)",
+      "/dev/urandom (ReadOnly)",
+      "/proc/self (ReadOnly)",
+      "/lib (ReadExec)",
+      "/lib64 (ReadExec)",
+      "/usr/lib (ReadExec)",
+      "/tmp (ReadWrite)",
+      "/tmp (ReadWrite)"
+    ],
+    "skipped_missing_paths": [
+      "/dev/kvm",
+      "/dev/virtax-control",
+      "/dev/vhost-net"
+    ]
+  },
+  "privileges": {
+    "no_new_privs": true,
+    "caps_cleared": true,
+    "bounding_caps_dropped": 0,
+    "uid_before": 1000,
+    "uid_after": 1000,
+    "gid_before": 1000,
+    "gid_after": 1000
+  },
+  "seccomp": {
+    "profile": "strict_no_exec",
+    "arch": "x86_64",
+    "instruction_count": 71,
+    "blocked_syscalls": [
+      "execve",
+      "execveat",
+      "ptrace",
+      "bpf",
+      "mount",
+      "umount2",
+      "unshare",
+      "setns",
+      "init_module",
+      "finit_module",
+      "delete_module",
+      "kexec_load",
+      "kexec_file_load",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register",
+      "reboot",
+      "syslog",
+      "swapon",
+      "swapoff",
+      "chroot",
+      "pivot_root",
+      "keyctl",
+      "add_key",
+      "request_key",
+      "userfaultfd",
+      "perf_event_open",
+      "process_vm_readv",
+      "process_vm_writev"
+    ],
+    "blocked_socket_families": [
+      "AF_INET",
+      "AF_INET6",
+      "AF_NETLINK",
+      "AF_PACKET"
+    ],
+    "action": "SECCOMP_RET_KILL_PROCESS"
+  },
+  "posture": {
+    "pid": 3337791,
+    "kernel_release": "unknown",
+    "seccomp_mode": 2,
+    "no_new_privs": 1,
+    "cap_eff": "0000000000000000",
+    "cap_prm": "0000000000000000",
+    "cap_bnd": "000001ffffffffff",
+    "cap_amb": "0000000000000000",
+    "uid": "1000\t1000\t1000\t1000",
+    "gid": "1000\t1000\t1000\t1000",
+    "landlock_abi": 6
+  }
+}

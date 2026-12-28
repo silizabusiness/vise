@@ -1,0 +1,279 @@
+import React, { useEffect, useRef, useState } from "react";
+
+export interface JailedVmNode {
+  id: string;
+  worker: "worker-kvm-01" | "worker-kvm-02";
+  lineage: string;
+  seccompMode: number;
+  noNewPrivs: number;
+  capEff: string;
+  landlockAbi: number;
+  jailSetupUs: number;
+  vcpu: number;
+  ramMib: number;
+  spiffeId: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface Props {
+  vms: JailedVmNode[];
+  selectedId: string;
+  onSelect: (vm: JailedVmNode) => void;
+}
+
+export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [rotY, setRotY] = useState(0.42);
+  const [rotX, setRotX] = useState(0.36);
+  const dragging = useRef(false);
+  const lastPos = useRef({ x: 0, y: 0 });
+  const projectedRef = useRef<{ vm: JailedVmNode; sx: number; sy: number; r: number }[]>([]);
+
+  useEffect(() => {
+    let raf = 0;
+    let tick = 0;
+    const render = () => {
+      tick += 0.012;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      const cx = W / 2;
+      const cy = H / 2 + 12;
+
+      // Pure matte obsidian radial backdrop
+      const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(W, H) * 0.7);
+      bg.addColorStop(0, "#0f141e");
+      bg.addColorStop(0.55, "#07090d");
+      bg.addColorStop(1, "#050608");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const curRotY = rotY + (dragging.current ? 0 : Math.sin(tick * 0.35) * 0.08);
+      const cosY = Math.cos(curRotY);
+      const sinY = Math.sin(curRotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const fov = 560;
+
+      const project = (x: number, y: number, z: number) => {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const scale = fov / (fov + z2 + 340);
+        return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale, depth: z2 };
+      };
+
+      // Draw machined titanium floor lattice
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = -220; gx <= 220; gx += 44) {
+        const p1 = project(gx, 88, -176);
+        const p2 = project(gx, 88, 176);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+      for (let gz = -176; gz <= 176; gz += 44) {
+        const p1 = project(-220, 88, gz);
+        const p2 = project(220, 88, gz);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+
+      // Draw worker-kvm-01 and worker-kvm-02 cluster base plates
+      const drawWorkerPlate = (wx: number, label: string, accent: string) => {
+        const corners = [
+          project(wx - 92, 84, -110),
+          project(wx + 92, 84, -110),
+          project(wx + 92, 84, 110),
+          project(wx - 92, 84, 110),
+        ];
+        ctx.beginPath();
+        ctx.moveTo(corners[0].sx, corners[0].sy);
+        corners.slice(1).forEach((c) => ctx.lineTo(c.sx, c.sy));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(17, 19, 24, 0.72)";
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const lblPos = project(wx, 94, 126);
+        ctx.fillStyle = "rgba(226, 232, 240, 0.75)";
+        ctx.font = "600 11px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(label, lblPos.sx, lblPos.sy);
+      };
+
+      drawWorkerPlate(-115, "WORKER-KVM-01 (16 vCPU · 32 GiB)", "rgba(34, 211, 238, 0.35)");
+      drawWorkerPlate(115, "WORKER-KVM-02 (16 vCPU · 32 GiB)", "rgba(16, 185, 129, 0.35)");
+
+      // Draw CoW lineage edges from root vm-golden-01
+      const rootVm = vms[0];
+      if (rootVm) {
+        const rp = project(rootVm.x, rootVm.y, rootVm.z);
+        for (let i = 1; i < vms.length; i++) {
+          const cp = project(vms[i].x, vms[i].y, vms[i].z);
+          ctx.beginPath();
+          ctx.moveTo(rp.sx, rp.sy);
+          ctx.lineTo(cp.sx, cp.sy);
+          ctx.strokeStyle =
+            vms[i].worker === "worker-kvm-02"
+              ? "rgba(16, 185, 129, 0.35)"
+              : "rgba(34, 211, 238, 0.28)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Sort VMs back-to-front by 3D depth
+      const projected = vms
+        .map((vm, idx) => {
+          const floatY = vm.y + Math.sin(tick * 1.4 + idx) * 4;
+          const p = project(vm.x, floatY, vm.z);
+          return { vm, ...p };
+        })
+        .sort((a, b) => b.depth - a.depth);
+
+      const hitList: { vm: JailedVmNode; sx: number; sy: number; r: number }[] = [];
+
+      for (const item of projected) {
+        const { vm, sx, sy, scale } = item;
+        const isSel = vm.id === selectedId;
+        const r = Math.max(16, 24 * scale);
+        hitList.push({ vm, sx, sy, r: r + 8 });
+
+        // Drop pillar to floor
+        const floor = project(vm.x, 84, vm.z);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + r * 0.7);
+        ctx.lineTo(floor.sx, floor.sy);
+        ctx.strokeStyle = isSel ? "rgba(34, 211, 238, 0.55)" : "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Outer seccomp-bpf containment ring
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, r * 1.42, r * 0.62, Math.sin(tick + vm.x) * 0.12, 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? "rgba(34, 211, 238, 0.85)" : "rgba(34, 211, 238, 0.28)";
+        ctx.lineWidth = isSel ? 1.8 : 1;
+        ctx.stroke();
+
+        // Smoked obsidian hexagonal core
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ang = (Math.PI / 3) * k - Math.PI / 6;
+          const hx = sx + Math.cos(ang) * r;
+          const hy = sy + Math.sin(ang) * r * 0.92;
+          if (k === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(sx - r, sy - r, sx + r, sy + r);
+        grad.addColorStop(0, isSel ? "#1f2937" : "#151922");
+        grad.addColorStop(1, "#090b0f");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = isSel ? "#22D3EE" : "rgba(255,255,255,0.22)";
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        ctx.stroke();
+
+        // Precision cyan vise jaws left & right
+        ctx.strokeStyle = vm.worker === "worker-kvm-02" ? "#10B981" : "#22D3EE";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx - r * 1.2, sy - r * 0.55);
+        ctx.lineTo(sx - r * 1.32, sy);
+        ctx.lineTo(sx - r * 1.2, sy + r * 0.55);
+        ctx.moveTo(sx + r * 1.2, sy - r * 0.55);
+        ctx.lineTo(sx + r * 1.32, sy);
+        ctx.lineTo(sx + r * 1.2, sy + r * 0.55);
+        ctx.stroke();
+
+        // Internal cyan security seam
+        ctx.beginPath();
+        ctx.moveTo(sx - r * 0.65, sy);
+        ctx.lineTo(sx + r * 0.65, sy);
+        ctx.strokeStyle = isSel ? "#22D3EE" : "rgba(34, 211, 238, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Node label
+        ctx.fillStyle = isSel ? "#22D3EE" : "#e2e8f0";
+        ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(vm.id, sx, sy - r - 8);
+      }
+
+      projectedRef.current = hitList;
+      ctx.restore();
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [vms, selectedId, rotX, rotY]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    dragging.current = true;
+    lastPos.current = { x: e.clientX, y: e.clientY };
+  };
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragging.current) return;
+    const dx = e.clientX - lastPos.current.x;
+    const dy = e.clientY - lastPos.current.y;
+    lastPos.current = { x: e.clientX, y: e.clientY };
+    setRotY((r) => r + dx * 0.008);
+    setRotX((r) => Math.max(0.1, Math.min(1.05, r + dy * 0.006)));
+  };
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    dragging.current = false;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    for (const item of [...projectedRef.current].reverse()) {
+      const dist = Math.hypot(mx - item.sx, my - item.sy);
+      if (dist <= item.r) {
+        onSelect(item.vm);
+        break;
+      }
+    }
+  };
+
+  return (
+    <div className="relative w-full h-[420px] rounded-xl overflow-hidden border border-white/10 bg-[#050608]">
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={() => { dragging.current = false; }}
+        className="w-full h-full cursor-grab active:cursor-grabbing block"
+      />
+      <div className="absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0b0d12]/85 border border-white/10 text-[11px] font-mono text-slate-300 pointer-events-none">
+        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+        DRAG TO ORBIT · CLICK MICROVM TO INSPECT KERNEL JAIL
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,27 @@
+[package]
+name = "vise-jailer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-patch kernel sandbox (seccomp-bpf, Landlock LSM, namespaces, cgroupv2, capability drop) for stock virtax-vmm"
+
+[lib]
+name = "vise_jailer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vise-jailer"
+path = "src/bin/vise-jailer.rs"
+
+[[bin]]
+name = "vise-escape-suite"
+path = "src/bin/vise-escape-suite.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

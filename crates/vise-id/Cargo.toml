@@ -1,0 +1,27 @@
+[package]
+name = "vise-id"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fork-safe SPIFFE/X.509 workload & node identity for stock Virtax (Hosted.WhoIs + virtax.init.Guest/Hook)"
+
+[lib]
+name = "vise_id"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vise-id-bench"
+path = "src/bin/vise-id-bench.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+rand.workspace = true
+rcgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
