@@ -3,27 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VISE | Virtax VMM Kernel Sandbox & Identity</title>
-    <meta name="description" content="Runs around unmodified Virtax VMs. Blocks 8 real Linux kernel escape attacks in 141 µs and wipes cloned secrets in 79 µs when a VM forks." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://silizabusiness.github.io/vise/" />
-    <meta property="og:title" content="VISE | Stops Virtax VMs from breaking out to the host" />
-    <meta property="og:description" content="8 of 8 real Linux kernel escape attacks blocked in 141 µs. Cloned VM keys wiped in 79 µs. Zero patches to stock Virtax." />
-    <meta property="og:image" content="https://silizabusiness.github.io/vise/og-image.png" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="720" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="VISE | Stops Virtax VMs from breaking out to the host" />
-    <meta name="twitter:description" content="8 of 8 real Linux kernel escape attacks blocked in 141 µs. Zero patches to stock Virtax." />
-    <meta name="twitter:image" content="https://silizabusiness.github.io/vise/og-image.png" />
+    <title>VISE — Runtime Security Console for Virtax microVMs</title>
+    <meta
+      name="description"
+      content="Zero-patch Linux kernel sandbox, fork-safe SPIFFE identity, and Ed25519 RBAC for unmodified Virtax microVMs."
+    />
+    <meta property="og:title" content="VISE — Runtime Security Console for Virtax microVMs" />
+    <meta
+      property="og:description"
+      content="Wraps unmodified virtax-vmm with 5 Linux kernel locks. Blocks 8 real escape attacks in 196 us avg and wipes cloned keys in 358 us on CoW fork."
+    />
+    <meta property="og:image" content="./og-image.png" />
     <link rel="icon" type="image/png" href="./vise-logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="./assets/index-FnPrfMyb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CtsTR7uE.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-ytImw1ea.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DUHiBN7W.css">
   </head>
-  <body class="bg-[#090A0C] text-[#E6E8EC] antialiased selection:bg-blue-500/25 selection:text-white">
+  <body class="bg-[#090B0E] text-[#F1F5F9] antialiased selection:bg-blue-500/25 selection:text-white">
     <div id="root"></div>
   </body>
 </html>
