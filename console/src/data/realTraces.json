@@ -1,0 +1,347 @@
+{
+  "captured_at": "2026-12-29T12:21:45.455389565+00:00",
+  "host_kernel": "6.12.115+",
+  "host_arch": "x86_64",
+  "landlock_abi": 6,
+  "rust_tests_passed": 15,
+  "rust_tests_total": 15,
+  "escape_suite": {
+    "timestamp": "2026-12-29T12:21:45.455389565+00:00",
+    "kernel_release": "6.12.115+",
+    "arch": "x86_64",
+    "landlock_abi": 6,
+    "total_vectors": 8,
+    "neutralized_count": 8,
+    "avg_jail_setup_us": 196,
+    "max_jail_setup_us": 263,
+    "all_neutralized": true,
+    "vectors": [
+      {
+        "id": 1,
+        "name": "Host Shell Spawn",
+        "syscall": "execve(\"/bin/sh\")",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 263,
+        "total_us": 6735
+      },
+      {
+        "id": 2,
+        "name": "Outbound C2 TCP Socket",
+        "syscall": "socket(AF_INET, SOCK_STREAM, 0)",
+        "mechanism": "seccomp-bpf arg0 inspection (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 204,
+        "total_us": 5548
+      },
+      {
+        "id": 3,
+        "name": "Host Process Snooping",
+        "syscall": "ptrace(PTRACE_ATTACH, 1)",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 168,
+        "total_us": 5363
+      },
+      {
+        "id": 4,
+        "name": "Kernel eBPF Injection",
+        "syscall": "bpf(BPF_PROG_LOAD)",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 198,
+        "total_us": 5570
+      },
+      {
+        "id": 5,
+        "name": "Filesystem Mount Break",
+        "syscall": "mount(\"tmpfs\", \"/tmp\")",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 161,
+        "total_us": 5361
+      },
+      {
+        "id": 6,
+        "name": "Namespace Escape",
+        "syscall": "unshare(CLONE_NEWUSER)",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 179,
+        "total_us": 5429
+      },
+      {
+        "id": 7,
+        "name": "io_uring Kernel Surface",
+        "syscall": "io_uring_setup(8, params)",
+        "mechanism": "seccomp-bpf (SECCOMP_RET_KILL_PROCESS)",
+        "expected": "SIGSYS (signal 31)",
+        "observed": "SIGSYS (signal 31) — killed by seccomp-bpf",
+        "neutralized": true,
+        "jail_setup_us": 190,
+        "total_us": 5473
+      },
+      {
+        "id": 8,
+        "name": "Unauthorized Host File Read",
+        "syscall": "open(\"/etc/passwd\", O_RDONLY)",
+        "mechanism": "Landlock LSM default-deny ruleset",
+        "expected": "EACCES (errno 13)",
+        "observed": "EACCES (errno 13) — denied by Landlock LSM",
+        "neutralized": true,
+        "jail_setup_us": 210,
+        "total_us": 438
+      }
+    ]
+  },
+  "id_bench": {
+    "cluster": "virtax-boxd-eu",
+    "forks_tested": 10,
+    "all_zeroized": true,
+    "all_unique_fingerprints": true,
+    "avg_rotation_us": 358,
+    "p99_rotation_us": 374,
+    "max_rotation_us": 376,
+    "move_rotation_us": 336,
+    "events": [
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-01/lineage/vm-golden-01",
+        "new_fingerprint": "3073b0fa94d3926a742dd4eba9081d75e15af5fa42bc5408b191a15c1e1b1e90",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 374,
+        "timestamp": "2026-12-29T12:21:45.698780639Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-02/lineage/vm-golden-01",
+        "new_fingerprint": "a58b04d4b0fcacc55b3a230e7976519f3519f32090abe359fccde45cbcb829d3",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 358,
+        "timestamp": "2026-12-29T12:21:45.699146913Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-03/lineage/vm-golden-01",
+        "new_fingerprint": "95a6241d3a0093632f55a1b3861527660bd9123873fb671913ff850e4a554e5c",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 365,
+        "timestamp": "2026-12-29T12:21:45.699520229Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-04/lineage/vm-golden-01",
+        "new_fingerprint": "5fea434d6fc49edb7386680f87f2d2e262066d71ff07ffb2da96b5262dd91386",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 352,
+        "timestamp": "2026-12-29T12:21:45.699880773Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-05/lineage/vm-golden-01",
+        "new_fingerprint": "bc53d2261e4ed99220f5e9782f22f3d82b4145a13bb6e5e527ed50d667c40586",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 362,
+        "timestamp": "2026-12-29T12:21:45.700248996Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-06/lineage/vm-golden-01",
+        "new_fingerprint": "be2efacd628015574d58229ed31319887131c28dfd5f54623119de3c0cf5d148",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 341,
+        "timestamp": "2026-12-29T12:21:45.700597685Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-07/lineage/vm-golden-01",
+        "new_fingerprint": "f62c4cb35daca872bfc5733ed8e48fdd0e1b71cdb5e30f01f65de9c9fdb58b4b",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 351,
+        "timestamp": "2026-12-29T12:21:45.700959061Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-08/lineage/vm-golden-01",
+        "new_fingerprint": "b3e02956a5a7ed5b22be5c82edb4f0ead9303c2111be7a14076edc15b4f5769e",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 376,
+        "timestamp": "2026-12-29T12:21:45.701359717Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-09/lineage/vm-golden-01",
+        "new_fingerprint": "f8b41719ad1c6457270f84a354b5334bef3226212ddfddf71831ca158812430c",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 369,
+        "timestamp": "2026-12-29T12:21:45.701735668Z"
+      },
+      {
+        "hook": "HOOK_AFTER_START_FROM_POINT",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-golden-01/lineage/genesis",
+        "previous_fingerprint": "ea379d943fba5907692f029a95ff64855dcaa0600cfe1da87a1fa5437a388c94",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-10/lineage/vm-golden-01",
+        "new_fingerprint": "be318db47bb73835f668ddb94ee4745c648eebbb33839d95f10660cea9139e78",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 363,
+        "timestamp": "2026-12-29T12:21:45.702105529Z"
+      },
+      {
+        "hook": "HOOK_AFTER_WAKE",
+        "previous_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-01/machine/vm-fork-10/lineage/vm-golden-01",
+        "previous_fingerprint": "be318db47bb73835f668ddb94ee4745c648eebbb33839d95f10660cea9139e78",
+        "new_spiffe_id": "spiffe://virtax-boxd-eu/node/worker-kvm-02/machine/vm-fork-10/lineage/vm-golden-01",
+        "new_fingerprint": "81a41509d063070751c6361bef8c8ca984e03bdc621e9a49b7e06cf2a39ba33c",
+        "parent_key_bytes_zeroized": 83,
+        "zeroized_verified_all_zero": true,
+        "rotation_latency_us": 336,
+        "timestamp": "2026-12-29T12:21:45.702448541Z"
+      }
+    ]
+  },
+  "jailer_probe": {
+    "vmm_id": "vise-orders",
+    "jail_setup_us": 411,
+    "cgroup": {
+      "path": null,
+      "enforced": false,
+      "pids_max": 128,
+      "memory_max_mb": 4096,
+      "cpu_psi_some_avg10": 0,
+      "memory_psi_some_avg10": 0,
+      "note": "unprivileged fallback (requires root or cgroupv2 delegation): Permission denied (os error 13)"
+    },
+    "namespaces": {
+      "isolated_mount": false,
+      "isolated_ipc": false,
+      "isolated_uts": false,
+      "hostname": null,
+      "note": "skipped_unprivileged (requires CAP_SYS_ADMIN on KVM worker; Landlock+seccomp enforced)"
+    },
+    "landlock": {
+      "abi_version": 6,
+      "enforced": true,
+      "allowed_paths": [
+        "/dev/net/tun (DeviceIoctl)",
+        "/dev/null (ReadWrite)",
+        "/dev/urandom (ReadOnly)",
+        "/proc/self (ReadOnly)",
+        "/lib (ReadExec)",
+        "/lib64 (ReadExec)",
+        "/usr/lib (ReadExec)",
+        "/tmp (ReadWrite)",
+        "/tmp (ReadWrite)"
+      ],
+      "skipped_missing_paths": [
+        "/dev/kvm",
+        "/dev/virtax-control",
+        "/dev/vhost-net"
+      ]
+    },
+    "privileges": {
+      "no_new_privs": true,
+      "caps_cleared": true,
+      "bounding_caps_dropped": 0,
+      "uid_before": 1000,
+      "uid_after": 1000,
+      "gid_before": 1000,
+      "gid_after": 1000
+    },
+    "seccomp": {
+      "profile": "strict_no_exec",
+      "arch": "x86_64",
+      "instruction_count": 71,
+      "blocked_syscalls": [
+        "execve",
+        "execveat",
+        "ptrace",
+        "bpf",
+        "mount",
+        "umount2",
+        "unshare",
+        "setns",
+        "init_module",
+        "finit_module",
+        "delete_module",
+        "kexec_load",
+        "kexec_file_load",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register",
+        "reboot",
+        "syslog",
+        "swapon",
+        "swapoff",
+        "chroot",
+        "pivot_root",
+        "keyctl",
+        "add_key",
+        "request_key",
+        "userfaultfd",
+        "perf_event_open",
+        "process_vm_readv",
+        "process_vm_writev"
+      ],
+      "blocked_socket_families": [
+        "AF_INET",
+        "AF_INET6",
+        "AF_NETLINK",
+        "AF_PACKET"
+      ],
+      "action": "SECCOMP_RET_KILL_PROCESS"
+    },
+    "posture": {
+      "pid": 3991253,
+      "kernel_release": "unknown",
+      "seccomp_mode": 2,
+      "no_new_privs": 1,
+      "cap_eff": "0000000000000000",
+      "cap_prm": "0000000000000000",
+      "cap_bnd": "000001ffffffffff",
+      "cap_amb": "0000000000000000",
+      "uid": "1000\t1000\t1000\t1000",
+      "gid": "1000\t1000\t1000\t1000",
+      "landlock_abi": 6
+    }
+  }
+}
