@@ -62,7 +62,8 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      const curRotY = rotY + (dragging.current ? 0 : Math.sin(tick * 0.35) * 0.08);
+      const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const curRotY = rotY + (dragging.current || prefersReduced ? 0 : Math.sin(tick * 0.35) * 0.08);
       const cosY = Math.cos(curRotY);
       const sinY = Math.sin(curRotY);
       const cosX = Math.cos(rotX);
@@ -74,7 +75,8 @@ export const ContainmentMatrix3D: React.FC<Props> = ({ vms, selectedId, onSelect
         const z1 = x * sinY + z * cosY;
         const y2 = y * cosX - z1 * sinX;
         const z2 = y * sinX + z1 * cosX;
-        const scale = (fov / (fov + z2 + 340)) * 1.9;
+        const responsiveZoom = Math.min(1.9, Math.max(0.95, (W / 740) * 1.9));
+        const scale = (fov / (fov + z2 + 340)) * responsiveZoom;
         return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale, depth: z2 };
       };
 

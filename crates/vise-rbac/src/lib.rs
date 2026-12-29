@@ -123,4 +123,122 @@ mod tests {
 
         let _ = std::fs::remove_file(&tmp);
     }
+
+    #[test]
+    fn test_tampered_ed25519_token_signature_is_rejected() {
+        let engine = PolicyEngine::generate();
+        let mut tok = engine
+            .mint_token(
+                "tenant-acme",
+                TenantRole::TenantOperator,
+                vec!["virtax.machine.Machine/Fork".to_string()],
+                "acme",
+                8,
+                8192,
+                3,
+                600,
+            )
+            .unwrap();
+        // Flip a character in the signature
+        let bad_sig = if tok.signature_hex.starts_with('a') {
+            format!("b{}", &tok.signature_hex[1..])
+        } else {
+            format!("a{}", &tok.signature_hex[1..])
+        };
+        tok.signature_hex = bad_sig;
+
+        let mut labels = BTreeMap::new();
+        labels.insert("tenant".to_string(), "acme-prod".to_string());
+        let dec = engine.evaluate(
+            &tok,
+            &RpcRequestContext {
+                method: "virtax.machine.Machine/Fork".to_string(),
+                resource_id: "vm-1".to_string(),
+                labels,
+                requested_vcpu: 2,
+                requested_ram_mib: 1024,
+                requested_fork_depth: 1,
+            },
+        );
+        assert!(!dec.allowed, "tampered signature must be denied");
+    }
+
+    #[test]
+    fn test_quota_ram_and_fork_depth_exceeded_are_denied() {
+        let engine = PolicyEngine::generate();
+        let tok = engine
+            .mint_token(
+                "tenant-acme",
+                TenantRole::TenantOperator,
+                vec!["virtax.machine.Machine/Fork".to_string()],
+                "acme",
+                8,
+                4096,
+                2,
+                600,
+            )
+            .unwrap();
+        let mut labels = BTreeMap::new();
+        labels.insert("tenant".to_string(), "acme-prod".to_string());
+
+        let d_ram = engine.evaluate(
+            &tok,
+            &RpcRequestContext {
+                method: "virtax.machine.Machine/Fork".to_string(),
+                resource_id: "vm-ram".to_string(),
+                labels: labels.clone(),
+                requested_vcpu: 4,
+                requested_ram_mib: 8192,
+                requested_fork_depth: 1,
+            },
+        );
+        assert!(!d_ram.allowed);
+        assert!(d_ram.reason.contains("DENY_QUOTA_RAM"));
+
+        let d_depth = engine.evaluate(
+            &tok,
+            &RpcRequestContext {
+                method: "virtax.machine.Machine/Fork".to_string(),
+                resource_id: "vm-depth".to_string(),
+                labels,
+                requested_vcpu: 4,
+                requested_ram_mib: 2048,
+                requested_fork_depth: 5,
+            },
+        );
+        assert!(!d_depth.allowed);
+        assert!(d_depth.reason.contains("DENY_QUOTA_FORK_DEPTH"));
+    }
+
+    #[test]
+    fn test_cross_engine_forged_token_is_rejected() {
+        let real_engine = PolicyEngine::generate();
+        let rogue_engine = PolicyEngine::generate();
+        let forged = rogue_engine
+            .mint_token(
+                "tenant-acme",
+                TenantRole::ClusterAdmin,
+                vec!["virtax.machine.Machine/Fork".to_string()],
+                "acme",
+                64,
+                65536,
+                10,
+                600,
+            )
+            .unwrap();
+        let mut labels = BTreeMap::new();
+        labels.insert("tenant".to_string(), "acme-prod".to_string());
+        let dec = real_engine.evaluate(
+            &forged,
+            &RpcRequestContext {
+                method: "virtax.machine.Machine/Fork".to_string(),
+                resource_id: "vm-forged".to_string(),
+                labels,
+                requested_vcpu: 2,
+                requested_ram_mib: 1024,
+                requested_fork_depth: 1,
+            },
+        );
+        assert!(!dec.allowed, "token signed by rogue key must be rejected");
+    }
 }

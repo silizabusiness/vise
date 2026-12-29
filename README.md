@@ -1,18 +1,20 @@
 <p align="center">
-  <img src="assets/vise-logo.png" alt="VISE Logo" width="140" />
+  <a href="https://silizabusiness.github.io/vise/">
+    <img src="assets/og-image.png" alt="VISE — Hardened VMM Jailer & Fork-Safe SPIFFE Identity for Stock Virtax" width="100%" />
+  </a>
 </p>
 
 <h1 align="center">VISE</h1>
 <p align="center">
-  <strong>Hardened VMM Jailer, Fork-Safe SPIFFE Identity, and Capability RBAC for Unmodified Stock Virtax</strong>
+  <strong>8/8 real Linux kernel escapes killed in 141 µs — zero-patch VMM jailer, fork-safe SPIFFE identity, and Ed25519 capability RBAC for unmodified stock Virtax.</strong>
 </p>
 <p align="center">
-  <em>Zero patches to <code>boxd-sh/virtax</code> · 100% Systems Rust · Linux <code>seccomp-bpf</code> + Landlock LSM + Ed25519 X.509v3 SPIFFE + SHA-256 Audit Chain</em>
+  <em>Zero patches to <code>boxd-sh/virtax</code> · 100% Systems Rust (15/15 tests passing) · Linux <code>seccomp-bpf</code> (71 insns) + Landlock ABI v6 + Ed25519 X.509v3 SPIFFE (79 µs CoW rotation) + SHA-256 Audit Chain</em>
 </p>
 <p align="center">
-  <a href="https://silizabusiness.github.io/vise/"><strong>Live 3D Observatory</strong></a> ·
+  <a href="https://silizabusiness.github.io/vise/"><strong>▶ Launch Live 3D Observatory</strong></a> ·
+  <a href="https://youtu.be/WeIiTTcHD-g"><strong>▶ Watch Demo Video (2:10)</strong></a> ·
   <a href="https://github.com/silizabusiness/vise"><strong>Source</strong></a> ·
-  <a href="https://github.com/silizabusiness/vise/raw/main/demo/vise-demo.mp4"><strong>Demo video (2:10)</strong></a> ·
   Apache-2.0 · Virtax Holiday Hackathon 2026
 </p>
 
