@@ -121,6 +121,7 @@ export const App: React.FC = () => {
   const [lastRbac, setLastRbac] = useState<{ allowed: boolean; reason: string; latency_us: number } | null>(null);
 
   useEffect(() => {
+    if (window.location.hostname.endsWith("github.io")) return;
     let active = true;
     (async () => {
       try {
