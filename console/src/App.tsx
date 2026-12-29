@@ -423,7 +423,7 @@ export const App: React.FC = () => {
             <button
               onClick={() => {
                 setTab("escape");
-                void runEscapeSuite();
+                void triggerEscapeSuite();
               }}
               className="px-4 py-2.5 rounded-lg text-xs font-mono font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/45 shadow-lg shadow-cyan-500/10 transition-all"
             >
