@@ -4,6 +4,7 @@
 VISE wraps unmodified stock `virtax-vmm` (`v0.1.25`) with **5 Linux kernel locks** in **196 µs avg**, kills breakout syscalls inside the kernel (`SIGSYS` / Landlock `EACCES`), wipes cloned parent private keys in **358 µs avg** on CoW fork, and enforces Ed25519 multi-tenant RBAC with a tamper-evident SHA-256 audit ledger.
 
 [![Live Console](https://img.shields.io/badge/Live_Console-silizabusiness.github.io%2Fvise-3B82F6?style=for-the-badge)](https://silizabusiness.github.io/vise/)
+[![Product Launch Video (1080p MP4)](https://img.shields.io/badge/Launch_Video-1080p_MP4-10B981?style=for-the-badge)](https://github.com/silizabusiness/vise/releases/download/v0.2.0-demo/vise-demo.mp4)
 [![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-EF4444?style=for-the-badge)](https://youtu.be/WeIiTTcHD-g)
 [![Rust Tests](https://img.shields.io/badge/Rust_Tests-15%2F15_Passing-10B981?style=for-the-badge)](#verify-in-30-seconds)
 
