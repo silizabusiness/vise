@@ -1,23 +1,19 @@
-<p align="center">
-  <a href="https://silizabusiness.github.io/vise/">
-    <img src="assets/og-image.png" alt="VISE — Hardened VMM Jailer & Fork-Safe SPIFFE Identity for Stock Virtax" width="100%" />
-  </a>
-</p>
+# VISE
 
-<h1 align="center">VISE</h1>
-<p align="center">
-  <strong>8/8 real Linux kernel escapes killed in 141 µs — zero-patch VMM jailer, fork-safe SPIFFE identity, and Ed25519 capability RBAC for unmodified stock Virtax.</strong>
-</p>
-<p align="center">
-  <em>Zero patches to <code>boxd-sh/virtax</code> · 100% Systems Rust (15/15 tests passing) · Linux <code>seccomp-bpf</code> (71 insns) + Landlock ABI v6 + Ed25519 X.509v3 SPIFFE (79 µs CoW rotation) + SHA-256 Audit Chain</em>
-</p>
-<p align="center">
-  <a href="https://silizabusiness.github.io/vise/"><strong>▶ Launch Live 3D Observatory</strong></a> ·
-  <a href="https://youtu.be/WeIiTTcHD-g"><strong>▶ Watch Demo Video (2:10)</strong></a> ·
-  <a href="https://github.com/silizabusiness/vise"><strong>Source</strong></a> ·
-  Apache-2.0 · Virtax Holiday Hackathon 2026
-</p>
+**Stops Virtax microVMs from breaking out to the host, without patching a single line of `boxd-sh/virtax`.**
 
+An attacker who compromises a VM process can try to spawn a host shell, open an outbound TCP socket, read `/etc/passwd`, or snoop on another customer's process. VISE wraps stock `virtax-vmm` with 5 Linux kernel locks in **141 µs**, kills all 8 escape attempts at the kernel boundary, and wipes cloned private keys from RAM in **79 µs** whenever a VM forks.
+
+**[Live Console](https://silizabusiness.github.io/vise/)** · **[Watch Demo (2:10)](https://youtu.be/WeIiTTcHD-g)** · Apache-2.0 · 100% Rust (15/15 tests passing)
+
+![VISE kernel escape test results on Linux 6.12](assets/og-image.png)
+
+| Check (Linux 6.12.115+, x86_64) | Stock `virtax-vmm` alone | With VISE (`--vmm /usr/local/bin/vise-jailer`) |
+|---|---|---|
+| 8 real Linux kernel escape vectors (`execve`, `AF_INET`, `ptrace`, `bpf`, `mount`, `unshare`, `io_uring`, `/etc/passwd`) | Unconfined host process | **8 of 8 blocked** (7 `SIGSYS`, 1 Landlock `EACCES`) |
+| Sandbox setup overhead per microVM | — | **141 µs** avg (max 227 µs, 71 BPF instructions) |
+| Cloned private key after CoW `FromPoint` fork | Inherited from parent RAM | **83 bytes zeroized** + new X.509 SVID in **79 µs** |
+| Multi-tenant control-plane isolation & audit | None built in | Ed25519 capability RBAC + SHA-256 hash-chained log |
 ---
 
 ## What It Does
